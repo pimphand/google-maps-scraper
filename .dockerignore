@@ -1,0 +1,10 @@
+.env
+.admin-credentials
+.git
+.gitignore
+.dockerignore
+node_modules
+dist
+data
+coverage
+npm-debug.log
