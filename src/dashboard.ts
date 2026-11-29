@@ -22,8 +22,14 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("PORT t
 const publicPort = Number(process.env.PUBLIC_PORT ?? port);
 if (!Number.isInteger(publicPort) || publicPort < 1 || publicPort > 65535) throw new Error("PUBLIC_PORT tidak valid.");
 const bindHost = process.env.HOST ?? "127.0.0.1";
-const host = `127.0.0.1:${publicPort}`;
-const origin = `http://${host}`;
+const publicOrigin = new URL(process.env.PUBLIC_ORIGIN ?? `http://127.0.0.1:${publicPort}`);
+if (!["http:", "https:"].includes(publicOrigin.protocol) || publicOrigin.username || publicOrigin.password ||
+    publicOrigin.pathname !== "/" || publicOrigin.search || publicOrigin.hash) {
+  throw new Error("PUBLIC_ORIGIN harus berupa origin HTTP/HTTPS tanpa path atau kredensial.");
+}
+const host = publicOrigin.host;
+const origin = publicOrigin.origin;
+const secureCookie = publicOrigin.protocol === "https:";
 const countries = ["id", "ae", "us"].map((code) => {
   const { countryName, tiles } = loadCountry(code);
   return {
@@ -166,8 +172,8 @@ const server = createServer(async (req, res) => {
   res.setHeader("Referrer-Policy", "no-referrer");
   res.setHeader("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
   try {
-    if (req.headers.host !== host || (req.headers.origin && req.headers.origin !== origin)) {
-      throw new RequestError(403, "Buka dashboard dari alamat lokal yang tercetak di terminal.");
+    if (req.headers.host?.toLowerCase() !== host.toLowerCase() || (req.headers.origin && req.headers.origin !== origin)) {
+      throw new RequestError(403, `Buka dashboard dari ${origin}.`);
     }
     const url = new URL(req.url ?? "/", origin);
     const path = url.pathname;
@@ -196,13 +202,13 @@ const server = createServer(async (req, res) => {
         if (registering) throw new RequestError(409, "Email ini sudah terdaftar. Silakan masuk.");
         throw new RequestError(401, "Email atau kata sandi salah.");
       }
-      await openSession(req, res, account);
+      await openSession(req, res, account, secureCookie);
       return send(res, registering ? 201 : 200, account);
     }
 
     if (req.method === "POST" && path === "/api/logout") {
       await readOptions(req);
-      await closeSession(req, res);
+      await closeSession(req, res, secureCookie);
       return send(res, 200, { ok: true });
     }
 

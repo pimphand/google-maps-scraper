@@ -48,8 +48,8 @@ function sessionHash(req: IncomingMessage) {
   return token && createHash("sha256").update(token).digest("hex");
 }
 
-function setCookie(res: ServerResponse, token: string, age: number) {
-  res.setHeader("Set-Cookie", `${cookie}=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${age}`);
+function setCookie(res: ServerResponse, token: string, age: number, secure: boolean) {
+  res.setHeader("Set-Cookie", `${cookie}=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${age}${secure ? "; Secure" : ""}`);
 }
 
 export async function getAccount(req: IncomingMessage) {
@@ -63,7 +63,7 @@ export async function getAccount(req: IncomingMessage) {
   return rows[0];
 }
 
-export async function openSession(req: IncomingMessage, res: ServerResponse, account: Account) {
+export async function openSession(req: IncomingMessage, res: ServerResponse, account: Account, secure = false) {
   const token = randomBytes(32).toString("hex");
   await db.query("DELETE FROM gmap_app.sessions WHERE expires_at <= now() OR token_hash=$1",
     [sessionHash(req) ?? null]);
@@ -71,11 +71,11 @@ export async function openSession(req: IncomingMessage, res: ServerResponse, acc
     "INSERT INTO gmap_app.sessions (token_hash, account_id, expires_at) VALUES ($1,$2,$3)",
     [createHash("sha256").update(token).digest("hex"), account.id, new Date(Date.now() + sessionSeconds * 1000)],
   );
-  setCookie(res, token, sessionSeconds);
+  setCookie(res, token, sessionSeconds, secure);
 }
 
-export async function closeSession(req: IncomingMessage, res: ServerResponse) {
+export async function closeSession(req: IncomingMessage, res: ServerResponse, secure = false) {
   const hash = sessionHash(req);
   if (hash) await db.query("DELETE FROM gmap_app.sessions WHERE token_hash=$1", [hash]);
-  setCookie(res, "", 0);
+  setCookie(res, "", 0, secure);
 }
