@@ -6,6 +6,7 @@ services:
       HOST: 0.0.0.0
       PORT: 4310
       PUBLIC_PORT: ${DOCKER_PORT:-4310}
+      PUBLIC_ORIGIN: "${PUBLIC_ORIGIN:-http://127.0.0.1:${DOCKER_PORT:-4310}}"
       PGHOST: ${DOCKER_PGHOST:-host.docker.internal}
       PGPORT: ${DOCKER_PGPORT:-5433}
       LIGHTPANDA_CDP_URL: ${LIGHTPANDA_CDP_URL:-}
