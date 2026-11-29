@@ -6,10 +6,13 @@ services:
       HOST: 0.0.0.0
       PORT: 4310
       PUBLIC_PORT: ${DOCKER_PORT:-4310}
-      PGHOST: host.docker.internal
+      PGHOST: ${DOCKER_PGHOST:-host.docker.internal}
+      PGPORT: ${DOCKER_PGPORT:-5433}
       LIGHTPANDA_CDP_URL: ${LIGHTPANDA_CDP_URL:-}
     extra_hosts:
       - host.docker.internal:host-gateway
+    networks:
+      - database
     ports:
       - 127.0.0.1:${DOCKER_PORT:-4310}:4310
     restart: unless-stopped
@@ -26,4 +29,11 @@ services:
       - 9222
     profiles:
       - lightpanda
+    networks:
+      - database
     restart: unless-stopped
+
+networks:
+  database:
+    external: true
+    name: ${DOCKER_NETWORK:-bridge}
