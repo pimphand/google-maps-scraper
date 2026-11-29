@@ -8,6 +8,8 @@ Form pencarian memakai tautan Google Maps untuk area dan satu kolom kategori yan
 
 Tabel Data menampilkan kota dan wilayah dari alamat Maps, rating bintang dan jumlah ulasan, tautan situs dengan ikon platform, email, serta ikon telepon atau WhatsApp sesuai tipe yang dikenali. Checkbox untuk nomor, email, dan situs dapat digabungkan. Nomor seluler mendapat pintasan WhatsApp tanpa pemeriksaan status akun WhatsApp. Rating dan ulasan diambil dari label aksesibilitas Google Maps jika tersedia.
 
+Dockerfile menjalankan dashboard dan Chromium; Compose menghubungkan database PostgreSQL host melalui `host.docker.internal`. Dashboard container memberi HTTP 200 pada port uji. Lightpanda opsional bisa membuka hasil Maps, tetapi label rating tidak ditemukan di halaman detail yang dicoba, jadi Chromium tetap browser default.
+
 ## Keputusan desain
 
 **Alur.** Pengguna masuk atau membuat akun, memilih area, menjalankan scraper, memeriksa status, dan mengunduh hasilnya. Daftar hasil menunjukkan nama dan kota dengan rincian yang bisa dibuka. Membuka semua kolom sekaligus mempermudah perbandingan di desktop tetapi memerlukan gulir horizontal di ponsel. Rincian per baris menjaga nama dan kontak tetap dapat dibaca pada 320 px. CSV menyediakan seluruh kolom untuk perbandingan lanjutan.
@@ -27,7 +29,7 @@ DESIGN SYSTEM  PASS · Kontrol, kartu, sidebar, dan token warna bersama
 ACCESSIBILITY  NOT VERIFIED · Navigasi dan kontrol sidebar diperiksa dengan keyboard · pembaca layar belum diuji
 RESPONSIVE     PASS · Playwright pada 320, 390, dan 1280 px tanpa gulir horizontal pada login dan admin
 EDGE CASES     PASS · Akses tanpa sesi, penolakan akun biasa, data yang terisolasi, dan kegagalan worker diuji
-CODE QUALITY   NOT VERIFIED · Perubahan rating dan ulasan belum menjalani typecheck atau uji integrasi
+CODE QUALITY   NOT VERIFIED · Typecheck dan build UI lulus; build Docker Chromium berhenti saat unduhan browser dari CDN tidak menunjukkan progres
 VISUAL QA      NOT VERIFIED · Render Playwright diperiksa · executable RYUX scan tidak tersedia
 UNSLOP         PASS · Isi UI memakai kategori, hasil, dan akun nyata dari aplikasi
 FINAL          NOT VERIFIED
@@ -39,4 +41,4 @@ FINAL          NOT VERIFIED
 | Hasil pencarian | Pesan memuat | Arahan memulai scraping | Pesan kesalahan dan tombol coba lagi | Rincian dan CSV milik akun |
 | Administrasi | Pesan memuat akun | Pesan daftar kosong | Akun biasa mendapat halaman akses khusus | Administrator melihat daftar akun |
 
-Hasil scraping Google Maps langsung, termasuk ketersediaan label rating/ulasan pada halaman Maps, belum diverifikasi. Uji worker sebelumnya memakai respons gagal terkontrol saat Chromium scraper sengaja dibuat tidak tersedia dan menjalankan pengayaan terhadap data uji PostgreSQL.
+Scraping melalui Chromium di image Docker belum diverifikasi karena build terhenti saat CDN Chromium macet. Lightpanda membuka hasil pencarian dan halaman detail Maps, tetapi label rating tidak ditemukan di halaman detail yang dicoba. Uji worker sebelumnya memakai respons gagal terkontrol saat Chromium scraper sengaja dibuat tidak tersedia dan menjalankan pengayaan terhadap data uji PostgreSQL.

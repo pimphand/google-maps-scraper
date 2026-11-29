@@ -25,9 +25,9 @@ Buka [http://127.0.0.1:4310](http://127.0.0.1:4310) dan masuk atau buat akun. Pi
 
 ### Docker
 
-Docker Compose menjalankan dashboard dan Chromium. PostgreSQL tetap memakai server yang sudah ada di host, dengan nilai akun dari `.env`. Jalankan `docker compose up --build -d`, lalu buka [http://127.0.0.1:4310](http://127.0.0.1:4310). Pantau startup dengan `docker compose logs -f app`; `docker compose down` menghentikan layanan tanpa menghapus data PostgreSQL. Pastikan PostgreSQL menerima koneksi dari Docker melalui `host.docker.internal:5433`.
+Docker Compose menjalankan dashboard dengan Chromium. PostgreSQL tetap memakai server yang sudah ada di host, dengan nilai akun dari `.env`. Jalankan `docker compose up --build -d`, lalu buka [http://127.0.0.1:4310](http://127.0.0.1:4310). Pantau startup dengan `docker compose logs -f app`; `docker compose down` menghentikan layanan tanpa menghapus data PostgreSQL. Pastikan PostgreSQL menerima koneksi dari Docker melalui `host.docker.internal:5433`.
 
-Lightpanda dapat dipakai sebagai browser opsional lewat Playwright CDP. Di `.env`, isi `LIGHTPANDA_CDP_URL=ws://lightpanda:9222`, lalu jalankan `docker compose --profile lightpanda up --build -d`. Kosongkan variabel itu untuk kembali menggunakan Chromium. Mode browser terlihat hanya tersedia dengan Chromium. Lightpanda bukan Chromium; kompatibilitas halaman Google Maps perlu diuji pada target sebelum dipakai untuk scraping rutin.
+Lightpanda tersedia sebagai opsi uji lewat Playwright CDP. Isi `LIGHTPANDA_CDP_URL=ws://lightpanda:9222` di `.env`, lalu jalankan `docker compose --profile lightpanda up -d --force-recreate app lightpanda`. Mode browser terlihat hanya tersedia saat menjalankan scraper lokal dengan Chromium. Pada uji halaman Maps, Lightpanda dapat memuat daftar hasil, tetapi tidak menampilkan label rating pada detail yang dicoba; Chromium tetap menjadi browser default untuk scraping.
 
 Dashboard memakai kategori dari `config/scraper.json`. Semua kolom hasil dan checkpoint disimpan di PostgreSQL per akun. CSV dashboard menyertakan semua kolom dan baris, termasuk tempat tanpa email. Untuk membuka Chromium saat scraping, centang **Tampilkan jendela Chromium**.
 

@@ -19,8 +19,10 @@ import { authenticate, closeSession, createAccount, getAccount, openSession, rea
 
 const port = Number(process.env.PORT ?? 4310);
 if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("PORT tidak valid.");
+const publicPort = Number(process.env.PUBLIC_PORT ?? port);
+if (!Number.isInteger(publicPort) || publicPort < 1 || publicPort > 65535) throw new Error("PUBLIC_PORT tidak valid.");
 const bindHost = process.env.HOST ?? "127.0.0.1";
-const host = `127.0.0.1:${port}`;
+const host = `127.0.0.1:${publicPort}`;
 const origin = `http://${host}`;
 const countries = ["id", "ae", "us"].map((code) => {
   const { countryName, tiles } = loadCountry(code);
